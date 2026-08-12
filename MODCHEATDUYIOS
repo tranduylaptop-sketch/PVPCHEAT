@@ -1,0 +1,310 @@
+--------------------------------------------------------------------------------
+-- ⚡ DUY IOS MENU PVP (VIP LIGHTNING UI + KEY SYSTEM)
+--------------------------------------------------------------------------------
+local CoreGui      = game:GetService("CoreGui")
+local Players      = game:GetService("Players")
+local Workspace    = game:GetService("Workspace")
+local RunService   = game:GetService("RunService")
+local StarterGui   = game:GetService("StarterGui")
+local VirtualInput = game:GetService("VirtualInputManager")
+local LocalPlayer  = Players.LocalPlayer
+local Camera       = Workspace.CurrentCamera
+
+-- Cleanup UI cũ
+if CoreGui:FindFirstChild("DuyIOS_PVP_Lightning") then
+    CoreGui.DuyIOS_PVP_Lightning:Destroy()
+end
+
+-- ==========================================
+-- ⚙️ 1. CẤU HÌNH BIẾN ĐỘC LẬP
+-- ==========================================
+local Config = {
+    Key = "DUYIOSCOMBACK2026",
+    AutoTeleport = false,
+    AutoM1 = false,       
+    SpamQ = false,
+    SpamE = false,
+    SpamR = false,
+    SpamF = false, -- Thêm biến Spam F
+    DistanceBehind = 3,   
+}
+
+-- ==========================================
+-- 🎨 2. HÀM TẠO HIỆU ỨNG TIA SÉT (LIGHTNING)
+-- ==========================================
+local function ApplyLightningEffect(guiElement)
+    local stroke = Instance.new("UIStroke", guiElement)
+    stroke.Thickness = 2
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    
+    task.spawn(function()
+        while task.wait(math.random(2, 8) / 100) do
+            local isCyan = math.random(1, 2) == 1
+            stroke.Color = isCyan and Color3.fromRGB(0, 255, 255) or Color3.fromRGB(200, 255, 255)
+            stroke.Transparency = math.random(0, 3) / 10
+        end
+    end)
+end
+
+-- ==========================================
+-- 🖼️ 3. GIAO DIỆN HỆ THỐNG (UI)
+-- ==========================================
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+ScreenGui.Name = "DuyIOS_PVP_Lightning"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+
+-- ==========================================
+-- 🔐 UI HỆ THỐNG NHẬP KEY
+-- ==========================================
+local KeyFrame = Instance.new("Frame", ScreenGui)
+KeyFrame.Size = UDim2.new(0, 260, 0, 160)
+KeyFrame.Position = UDim2.new(0.5, -130, 0.5, -80)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 8)
+ApplyLightningEffect(KeyFrame) 
+
+local KeyTitle = Instance.new("TextLabel", KeyFrame)
+KeyTitle.Size = UDim2.new(1, 0, 0, 40)
+KeyTitle.Text = "⚡ NHẬP KEY DUY IOS ⚡"
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.TextColor3 = Color3.fromRGB(0, 255, 255)
+KeyTitle.Font = Enum.Font.GothamBlack
+KeyTitle.TextSize = 14
+
+local KeyBox = Instance.new("TextBox", KeyFrame)
+KeyBox.Size = UDim2.new(0.88, 0, 0, 40)
+KeyBox.Position = UDim2.new(0.06, 0, 0, 50)
+KeyBox.PlaceholderText = "Nhập Key tại đây..."
+KeyBox.Text = ""
+KeyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyBox.Font = Enum.Font.GothamBold
+KeyBox.TextSize = 12
+Instance.new("UICorner", KeyBox).CornerRadius = UDim.new(0, 6)
+local BoxStroke = Instance.new("UIStroke", KeyBox)
+BoxStroke.Color = Color3.fromRGB(50, 50, 60)
+BoxStroke.Thickness = 1
+
+local SubmitBtn = Instance.new("TextButton", KeyFrame)
+SubmitBtn.Size = UDim2.new(0.88, 0, 0, 40)
+SubmitBtn.Position = UDim2.new(0.06, 0, 0, 105)
+SubmitBtn.Text = "XÁC NHẬN"
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SubmitBtn.Font = Enum.Font.GothamBlack
+SubmitBtn.TextSize = 13
+Instance.new("UICorner", SubmitBtn).CornerRadius = UDim.new(0, 6)
+
+-- ==========================================
+-- ⚔️ UI MENU PVP CHÍNH
+-- ==========================================
+local ToggleMenuBtn = Instance.new("TextButton", ScreenGui)
+ToggleMenuBtn.Size = UDim2.new(0, 130, 0, 40)
+ToggleMenuBtn.Position = UDim2.new(0.02, 0, 0.25, 0)
+ToggleMenuBtn.Text = "⚡ MENU PVP"
+ToggleMenuBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+ToggleMenuBtn.TextColor3 = Color3.fromRGB(0, 255, 255)
+ToggleMenuBtn.Font = Enum.Font.GothamBlack
+ToggleMenuBtn.TextSize = 12
+ToggleMenuBtn.Active = true
+ToggleMenuBtn.Draggable = true
+ToggleMenuBtn.Visible = false
+Instance.new("UICorner", ToggleMenuBtn).CornerRadius = UDim.new(0, 8)
+ApplyLightningEffect(ToggleMenuBtn)
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 240, 0, 345) -- Tăng thêm chiều cao để chứa nút F
+MainFrame.Position = UDim2.new(0.02, 0, 0.33, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = false
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+ApplyLightningEffect(MainFrame) 
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.Text = "⚡ DUY IOS BATTLEHUB ⚡"
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(0, 255, 255)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 13
+
+-- Nút Ẩn/Hiện Menu
+local menuVisible = true
+ToggleMenuBtn.MouseButton1Click:Connect(function()
+    menuVisible = not menuVisible
+    MainFrame.Visible = menuVisible
+end)
+
+-- Hàm tạo các nút chức năng
+local function CreateToggle(text, yPos, callback)
+    local btn = Instance.new("TextButton", MainFrame)
+    btn.Size = UDim2.new(0.88, 0, 0, 36)
+    btn.Position = UDim2.new(0.06, 0, 0, yPos)
+    btn.Text = text .. " [OFF]"
+    btn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 11
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    
+    local btnStroke = Instance.new("UIStroke", btn)
+    btnStroke.Color = Color3.fromRGB(50, 50, 60)
+    btnStroke.Thickness = 1
+
+    local active = false
+    btn.MouseButton1Click:Connect(function()
+        active = not active
+        btn.Text = text .. (active and " [ON]" or " [OFF]")
+        btn.BackgroundColor3 = active and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(25, 25, 30)
+        btn.TextColor3 = active and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 200)
+        btnStroke.Color = active and Color3.fromRGB(0, 255, 255) or Color3.fromRGB(50, 50, 60)
+        callback(active)
+    end)
+end
+
+-- Khởi tạo 6 nút chức năng (Đã bao gồm nút F)
+CreateToggle("🚀 TELEPORT ÁP SÁT", 40, function(s) Config.AutoTeleport = s end)
+CreateToggle("⚔️ AUTO ĐÁNH (M1)", 80, function(s) Config.AutoM1 = s end)
+CreateToggle("✨ SPAM SKILL (Q)", 120, function(s) Config.SpamQ = s end)
+CreateToggle("✨ SPAM SKILL (E)", 160, function(s) Config.SpamE = s end)
+CreateToggle("✨ SPAM SKILL (R)", 200, function(s) Config.SpamR = s end)
+CreateToggle("✨ SPAM SKILL (F)", 240, function(s) Config.SpamF = s end)
+
+-- ==========================================
+-- 👑 CHỮ KÝ: BY: TRẦN DUY
+-- ==========================================
+local CreditLabel = Instance.new("TextLabel", MainFrame)
+CreditLabel.Size = UDim2.new(1, 0, 0, 20)
+CreditLabel.Position = UDim2.new(0, 0, 1, -22)
+CreditLabel.Text = "BY: Trần Duy"
+CreditLabel.BackgroundTransparency = 1
+CreditLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+CreditLabel.Font = Enum.Font.GothamBold
+CreditLabel.TextSize = 10
+
+-- ==========================================
+-- 🔐 4. XỬ LÝ KIỂM TRA KEY
+-- ==========================================
+SubmitBtn.MouseButton1Click:Connect(function()
+    if KeyBox.Text == Config.Key then
+        KeyFrame:Destroy()
+        ToggleMenuBtn.Visible = true
+        MainFrame.Visible = true
+        
+        pcall(function()
+            StarterGui:SetCore("SendNotification", {
+                Title = "SYSTEM",
+                Text = "DUY IOS MENU PVP✅",
+                Duration = 5
+            })
+        end)
+    else
+        pcall(function()
+            StarterGui:SetCore("SendNotification", {
+                Title = "LỖI KEY",
+                Text = "Sai Key! Vui lòng kiểm tra lại.",
+                Duration = 3
+            })
+        end)
+        KeyBox.Text = ""
+        
+        local originalColor = KeyBox.BackgroundColor3
+        KeyBox.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        task.wait(0.3)
+        KeyBox.BackgroundColor3 = originalColor
+    end
+end)
+
+-- ==========================================
+-- 🛠️ 5. HÀM TÌM KẺ ĐỊCH GẦN NHẤT
+-- ==========================================
+local function GetNearestPlayer()
+    local closestTarget = nil
+    local shortestDist = math.huge
+    local myChar = LocalPlayer.Character
+    
+    if not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return nil end
+    local myPos = myChar.HumanoidRootPart.Position
+
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            local targetHRP = player.Character:FindFirstChild("HumanoidRootPart")
+            local targetHum = player.Character:FindFirstChild("Humanoid")
+            
+            if targetHRP and targetHum and targetHum.Health > 0 then
+                local dist = (myPos - targetHRP.Position).Magnitude
+                if dist < shortestDist then
+                    shortestDist = dist
+                    closestTarget = player.Character
+                end
+            end
+        end
+    end
+    
+    return closestTarget
+end
+
+-- ==========================================
+-- 🔄 6. LOGIC HOẠT ĐỘNG
+-- ==========================================
+RunService.Heartbeat:Connect(function()
+    pcall(function()
+        if Config.AutoTeleport then
+            local target = GetNearestPlayer()
+            local myChar = LocalPlayer.Character
+            
+            if target and target:FindFirstChild("HumanoidRootPart") and myChar and myChar:FindFirstChild("HumanoidRootPart") then
+                local myHRP = myChar.HumanoidRootPart
+                local targetHRP = target.HumanoidRootPart
+                
+                myHRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, Config.DistanceBehind)
+                Camera.CFrame = CFrame.new(Camera.CFrame.Position, targetHRP.Position)
+            end
+        end
+    end)
+end)
+
+task.spawn(function()
+    while task.wait(0.1) do
+        if Config.AutoM1 then
+            pcall(function()
+                VirtualInput:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+                task.wait(0.02)
+                VirtualInput:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+            end)
+        end
+    end
+end)
+
+-- Vòng lặp Spam Skill (Q, E, R, F)
+task.spawn(function()
+    while task.wait(0.1) do
+        pcall(function()
+            if Config.SpamQ then
+                VirtualInput:SendKeyEvent(true, Enum.KeyCode.Q, false, game)
+                task.wait(0.02)
+                VirtualInput:SendKeyEvent(false, Enum.KeyCode.Q, false, game)
+            end
+            if Config.SpamE then
+                VirtualInput:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+                task.wait(0.02)
+                VirtualInput:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+            end
+            if Config.SpamR then
+                VirtualInput:SendKeyEvent(true, Enum.KeyCode.R, false, game)
+                task.wait(0.02)
+                VirtualInput:SendKeyEvent(false, Enum.KeyCode.R, false, game)
+            end
+            if Config.SpamF then
+                VirtualInput:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                task.wait(0.02)
+                VirtualInput:SendKeyEvent(false, Enum.KeyCode.F, false, game)
+            end
+        end)
+    end
+end)
